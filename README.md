@@ -17,6 +17,8 @@ hardened for production use.
   DER-encoded signatures
 - Schnorr signatures per **BIP-340** (x-only keys, tagged hashes); matches the
   official BIP-340 test vectors byte-for-byte
+- `toHex` / `fromHex` convenience for the raw byte representations
+  (`fromHex (toHex b) = SOME b`)
 
 All keys, hashes, and signatures are raw byte strings (one byte per `char`).
 

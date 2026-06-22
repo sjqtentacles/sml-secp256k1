@@ -162,6 +162,30 @@ struct
         (not (Secp256k1.schnorrVerify xonly (flipLast msg) sg))
     end
 
+  fun runSection7 () =
+    let
+      val sk = fromHex "00000000000000000000000000000000000000000000000000000000000000ab"
+      val pk = Secp256k1.pubkey sk
+      val pkU = Secp256k1.pubkeyU sk
+      (* known compressed public key for sk = 1 (the generator point G) *)
+      val g1Hex = "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+      val g1 = Secp256k1.pubkey
+                 (fromHex "0000000000000000000000000000000000000000000000000000000000000001")
+    in
+      section "hex helpers";
+      (* fixed vector: toHex of the generator's compressed pubkey *)
+      checkString "toHex(pubkey(1)) = G compressed hex" (g1Hex, Secp256k1.toHex g1);
+      (* round-trip: fromHex (toHex b) = SOME b for keys/sigs *)
+      checkBool "fromHex(toHex sk) = SOME sk" (true, Secp256k1.fromHex (Secp256k1.toHex sk) = SOME sk);
+      checkBool "fromHex(toHex pk) = SOME pk" (true, Secp256k1.fromHex (Secp256k1.toHex pk) = SOME pk);
+      checkBool "fromHex(toHex pkU) = SOME pkU" (true, Secp256k1.fromHex (Secp256k1.toHex pkU) = SOME pkU);
+      (* matches the test's local hex helper *)
+      checkString "toHex agrees with local toHex" (toHex pk, Secp256k1.toHex pk);
+      (* malformed input -> NONE *)
+      checkBool "fromHex odd-length = NONE" (true, Secp256k1.fromHex "abc" = NONE);
+      checkBool "fromHex non-hex = NONE" (true, Secp256k1.fromHex "zz" = NONE)
+    end
+
   fun run () =
     (reset ();
      runSection1 ();
@@ -170,5 +194,6 @@ struct
      runSection4 ();
      runSection5 ();
      runSection6 ();
+     runSection7 ();
      Harness.run ())
 end
