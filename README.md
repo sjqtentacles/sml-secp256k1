@@ -74,6 +74,26 @@ val good  = Secp256k1.schnorrVerify xonly msg sig              (* true *)
   vector 0 exactly. `schnorrVerify` accepts any valid BIP-340 signature,
   including vectors generated with non-zero `aux_rand`.
 
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+derives the compressed/uncompressed public key for secret key `1` (the
+generator point `G`), round-trips it through `compress`/`decompress`, runs an
+ECDSA sign→verify with a fixed message hash, and runs a Schnorr sign→verify
+against official BIP-340 test vector 0 (output is byte-identical under MLton
+and Poly/ML):
+
+```
+sml-secp256k1 demo
+pubkey(1) compressed        = 0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
+  matches generator point G = true
+compress(pubkeyU(1)) = pubkey(1)   = true
+decompress(pubkey(1)) = pubkeyU(1)  = true
+ECDSA sign(sk1, fixed hash) verifies = true
+Schnorr sign(BIP-340 vector 0) verifies = true
+toHex/fromHex roundtrip(sk1) holds   = true
+```
+
 ## Testing
 
 ```
