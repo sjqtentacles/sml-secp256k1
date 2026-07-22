@@ -1,5 +1,7 @@
 # sml-secp256k1
 
+[![CI](https://github.com/sjqtentacles/sml-secp256k1/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-secp256k1/actions/workflows/ci.yml)
+
 ECDSA and Schnorr (BIP-340) signatures over secp256k1 in pure Standard ML.
 
 Built on [`sml-codec`](https://github.com/sjqtentacles/sml-codec) (SHA-256,
