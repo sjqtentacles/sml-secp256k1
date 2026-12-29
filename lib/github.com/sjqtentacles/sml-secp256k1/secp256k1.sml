@@ -232,11 +232,12 @@ struct
   val zero32 = implode (List.tabulate (32, fn _ => chr 0))
 
   (* bits2int per RFC 6979: take leftmost qlen bits. Here hash and q are both
-     256 bits, so this is just the integer value of the 32-byte input. *)
+     256 bits, so this is just the integer value of the 32-byte input.
+     bits2octets then reduces it mod n, which changes a hash >= n. *)
   fun rfc6979 (sk : IntInf.int) (msgHash : string) : IntInf.int =
     let
       val x = intToBytes 32 sk
-      val h1 = msgHash    (* already 32 bytes *)
+      val h1 = intToBytes 32 (emod (bytesToInt msgHash, n))   (* bits2octets *)
       (* step b/c: V = 0x01*32, K = 0x00*32 *)
       val V0 = implode (List.tabulate (32, fn _ => chr 1))
       val K0 = zero32

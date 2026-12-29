@@ -275,7 +275,20 @@ struct
       raisesFail "33-byte secret key" (fn () => pubkeyU (byte 0 ^ sk));
       raisesFail "33-byte secret key, ECDSA" (fn () => ecdsaSign (byte 0 ^ sk) h);
       raisesFail "33-byte secret key, Schnorr" (fn () => schnorrSign (byte 0 ^ sk) h);
-      raisesFail "secret key n" (fn () => pubkey order)
+      raisesFail "secret key n" (fn () => pubkey order);
+
+      (* RFC 6979 section 2.3.4: the hash is reduced mod n for the nonce.
+         Expected values: OpenSSL, deterministic ECDSA, with s made low. *)
+      section "nonce for a hash >= n";
+      let
+        val three = zeros 31 ^ byte 3
+        fun signs name hash want = check name (Secp256k1.toHex (ecdsaSign three hash) = want)
+      in
+        signs "hash = 2^256 - 1" (String.implode (List.tabulate (32, fn _ => chr 255)))
+          ("304502210080c3bb67a6c5c84f966787347ed61e0e71e9a572e5085ea784ae43a9c2d3557102"
+           ^ "204f641a58c1b0b300bc09fe739be2f56aa4b1a6372b24b09f37037f13c01a826e");
+        check "hash = n signs like hash = 0" (ecdsaSign three order = ecdsaSign three (zeros 32))
+      end
     end
 
   fun run () =
