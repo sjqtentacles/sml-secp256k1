@@ -70,7 +70,8 @@ val good  = Secp256k1.schnorrVerify xonly msg sig              (* true *)
 
 ### Notes
 
-- ECDSA signatures are DER-encoded; `ecdsaVerify` decodes DER. Signing is
+- ECDSA signatures are DER-encoded; `ecdsaVerify` accepts strict DER only
+  (BIP-66), a 32-byte hash, and a public key that is on the curve. Signing is
   deterministic (RFC 6979) and emits low-`s` signatures.
 - Schnorr signing uses `aux_rand = 0` (all-zero), matching BIP-340 test
   vector 0 exactly. `schnorrVerify` accepts any valid BIP-340 signature,
